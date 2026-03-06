@@ -1,0 +1,380 @@
+<div class="main-container">
+
+  <div class="header">
+    <div class="name-box">
+      <i class="fa fa-bars" aria-hidden="true"></i>
+      <h4>{{ pageTitle }} Merchant Terminal</h4>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="back-button">
+      <a routerLink="/layout/merchant-terminals">
+        <i class="fa fa-arrow-circle-o-left" aria-hidden="true"></i>
+        Back
+      </a>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="form-container">
+      <div class="form-section">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Merchant Terminal Name <i id="asterisk">*</i></label>
+            <input class="form-control" [(ngModel)]="merchantTerminal.name" placeholder="Enter Merchant Terminal Name"
+              required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Device Type <i id="asterisk">*</i></label>
+            <select class="form-control" [(ngModel)]="merchantTerminal.deviceType"
+              [disabled]="isEditMode || isLoadingDeviceTypes" required>
+              <option value="" disabled>{{ isLoadingDeviceTypes ? 'Loading...' : 'Select Device Type' }}</option>
+              <option *ngFor="let type of deviceTypes" [ngValue]="type.id"
+                [disabled]="type.code.toUpperCase() !== 'ATM'">
+                {{ type.code }}
+              </option>
+            </select>
+            <div *ngIf="isLoadingDeviceTypes">Loading device types...</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Atm Terminal Id <i id="asterisk">*</i></label>
+            <input class="form-control" [(ngModel)]="merchantTerminal.atmTerminalId" placeholder="Enter Atm Terminal Id"
+              [readonly]="isEditMode" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Branch Sort Code <i id="asterisk">*</i></label>
+            <input class="form-control" [(ngModel)]="merchantTerminal.branchSortCode"
+              placeholder="Enter Branch Sort Code" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Merchant Store <i id="asterisk">*</i></label>
+          <select class="form-control" name="merchantStore" [(ngModel)]="merchantTerminal.merchantStore"
+            (ngModelChange)="onMerchantStoreChange($event)" [disabled]="isLoadingMerchantStores" required>
+            <option value="" disabled>{{ isLoadingMerchantStores ? 'Loading...' : 'Select Merchant Store' }}</option>
+            <option *ngFor="let store of merchantStores" [ngValue]="store.id">{{ store.name }}</option>
+          </select>
+          <div *ngIf="isLoadingMerchantStores">Loading merchant stores...</div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Merchant Chain <i id="asterisk">*</i></label>
+            <input class="form-control" [value]="selectedMerchantChainName"
+              placeholder="Automatically fetching from Store" readonly required />
+          </div>
+
+          <div class="form-group">
+            <label>Merchant Group <i id="asterisk">*</i></label>
+            <input class="form-control" [value]="selectedMerchantGroupName"
+              placeholder="Automatically fetching from Store" readonly required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Mac Address <i id="asterisk">*</i></label>
+            <input class="form-control" [(ngModel)]="merchantTerminal.macAddress" placeholder="A1:B2:C3:D4:E5:F6"
+              (input)="onMacAddressInput($event)" (blur)="onMacAddressBlur($event)" maxlength="17" required />
+            <small class="form-hint">Format: A1:B2:C3:D4:E5:F6, A1-B2-C3-D4-E5-F6, or A1B2.C3D4.E5F6</small>
+            <div *ngIf="merchantTerminal.macAddress && !isValidMacAddress(merchantTerminal.macAddress)"
+              class="error-message">
+              Invalid MAC address format
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>EPP Serial Number <i id="asterisk">*</i></label>
+            <input class="form-control" [(ngModel)]="merchantTerminal.eppSerialNumber"
+              placeholder="Enter EPP Serial Number" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Device Model Type <i id="asterisk">*</i></label>
+            <select class="form-control" [(ngModel)]="merchantTerminal.deviceModelType"
+              [disabled]="isLoadingDeviceModels" required>
+              <option value="" disabled>{{ isLoadingDeviceModels ? 'Loading...' : 'Select Device Model Type' }}</option>
+              <option *ngFor="let model of deviceModels" [ngValue]="model.id">{{ model.modelname }}</option>
+            </select>
+            <div *ngIf="isLoadingDeviceModels">Loading device models...</div>
+          </div>
+          <div class="form-group">
+            <label class="no-asterisk">&nbsp;</label>
+            <div class="additional-attributes-link" (click)="openAdditionalAttributesModal()">
+              Add Additional Attributes
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="no-asterisk">Description</label>
+            <input class="form-control" [(ngModel)]="merchantTerminal.description" placeholder="Enter Description" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="no-asterisk">Active Since</label>
+            <input class="form-control" type="date" [(ngModel)]="merchantTerminal.activateOn" [min]="minDate"
+              (ngModelChange)="onActivateOnChange($event)" />
+          </div>
+          <div class="form-group">
+            <label class="no-asterisk">Active To</label>
+            <input class="form-control" type="date" [(ngModel)]="merchantTerminal.activeTo" [min]="minActiveToDate" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group checkbox-group">
+            <span class="checkbox-label no-asterisk">INHERIT_LOC</span>
+            <div class="checkbox-wrapper">
+              <input type="checkbox" [(ngModel)]="merchantTerminal.posSafety" (change)="onPosSafetyToggle($event)" />
+              <span>{{ merchantTerminal.posSafety ? 'ENABLED' : 'DISABLED' }}</span>
+            </div>
+          </div>
+          <div class="form-group checkbox-group">
+            <span class="checkbox-label">Status</span>
+            <div class="checkbox-wrapper">
+              <input type="checkbox" [(ngModel)]="merchantTerminal.status" />
+              <span>{{ merchantTerminal.status ? 'ENABLED' : 'DISABLED' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Address Fields -->
+        <div class="form-row">
+          <div class="form-group">
+            <label class="no-asterisk">Address Line One <i id="asterisk">*</i></label>
+            <input class="form-control" [(ngModel)]="addressLine1" placeholder="Enter Address Line One" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="no-asterisk">Address Line Two</label>
+            <input class="form-control" [(ngModel)]="addressLine2" placeholder="Enter Address Line Two" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="no-asterisk">City <i id="asterisk">*</i></label>
+            <input class="form-control" [(ngModel)]="city" placeholder="City" required />
+          </div>
+
+          <div class="form-group">
+            <label class="no-asterisk">Country <i id="asterisk">*</i></label>
+            <select class="form-control" [(ngModel)]="country" [disabled]="isLoadingCountries" required>
+              <option value="" disabled>{{ isLoadingCountries ? 'Loading...' : 'Select Country' }}</option>
+              <option *ngFor="let countryOption of countries" [ngValue]="countryOption.id">
+                {{ countryOption.countryName }}
+              </option>
+            </select>
+            <div *ngIf="isLoadingCountries">Loading countries...</div>
+          </div>
+
+          <div class="form-group">
+            <label class="no-asterisk">Zip Code <i id="asterisk">*</i></label>
+            <input class="form-control" [(ngModel)]="zipCode" placeholder="Zip Code" required />
+          </div>
+        </div>
+
+        <!-- Latitude and Longitude -->
+        <div class="form-row">
+          <div class="form-group">
+            <label class="no-asterisk">Latitude <i id="asterisk">*</i></label>
+            <input class="form-control" type="number" step="any" [(ngModel)]="latitude" placeholder="Enter Latitude"
+              required />
+          </div>
+          <div class="form-group">
+            <label class="no-asterisk">Longitude <i id="asterisk">*</i></label>
+            <input class="form-control" type="number" step="any" [(ngModel)]="longitude" placeholder="Enter Longitude"
+              required />
+          </div>
+        </div>
+
+        <!-- Email and Phone Number -->
+        <div class="form-row">
+          <div class="form-group">
+            <label>Email <i id="asterisk">*</i></label>
+            <input class="form-control" type="email" [(ngModel)]="email" placeholder="Enter Email" required />
+          </div>
+          <div class="form-group">
+            <label>Phone Number <i id="asterisk">*</i></label>
+            <input class="form-control" type="tel" [(ngModel)]="phoneNumber" placeholder="Enter Phone Number"
+              required />
+          </div>
+        </div>
+
+        <!-- RKL Flag -->
+        <div class="form-row">
+          <div class="form-group checkbox-group">
+            <span class="checkbox-label no-asterisk">RKL FLAG</span>
+            <div class="checkbox-wrapper">
+              <input type="checkbox" [(ngModel)]="rklFlag" (change)="onRklFlagToggle($event)" />
+              <span>{{ rklFlag ? 'ENABLED' : 'DISABLED' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Currency Inherit and Currency -->
+        <div class="form-row">
+          <div class="form-group checkbox-group">
+            <span class="checkbox-label no-asterisk">CURRENCY INHERIT</span>
+            <div class="checkbox-wrapper">
+              <input type="checkbox" [(ngModel)]="currencyInherit" (change)="onCurrencyInheritToggle($event)" />
+              <span>{{ currencyInherit ? 'ENABLED' : 'DISABLED' }}</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="no-asterisk">Currency <i id="asterisk">*</i></label>
+            <select class="form-control" [(ngModel)]="currency" [disabled]="isLoadingCurrencies" required>
+              <option value="" disabled>{{ isLoadingCurrencies ? 'Loading...' : 'Select Currency' }}</option>
+              <option *ngFor="let curr of currencies" [ngValue]="curr.id">{{ curr.code }} {{ curr.name }}</option>
+            </select>
+            <div *ngIf="isLoadingCurrencies">Loading currencies...</div>
+          </div>
+        </div>
+
+        <!-- DCC Inherits and DCC -->
+        <div class="form-row">
+          <div class="form-group checkbox-group">
+            <span class="checkbox-label no-asterisk">Dcc INHERITS</span>
+            <div class="checkbox-wrapper">
+              <input type="checkbox" [(ngModel)]="dccInherits" (change)="onDccInheritsToggle($event)" />
+              <span>{{ dccInherits ? 'ENABLED' : 'DISABLED' }}</span>
+            </div>
+          </div>
+          <div class="form-group checkbox-group">
+            <span class="checkbox-label no-asterisk">DCC</span>
+            <div class="checkbox-wrapper">
+              <input type="checkbox" [(ngModel)]="dcc" (change)="onDccToggle($event)" />
+              <span>{{ dcc ? 'ENABLED' : 'DISABLED' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Terminal Tags Section - Card Design -->
+        <div class="terminal-tags-card">
+          <div class="card-header">
+            <h3>Terminal Tags</h3>
+          </div>
+          <div class="card-body">
+            <div class="tags-table-container">
+              <table class="tags-table">
+                <thead>
+                  <tr>
+                    <th>Tag Name</th>
+                    <th>Value</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let tag of terminalTags; let i = index">
+                    <td>
+                      <input class="form-control" [(ngModel)]="tag.name" placeholder="Enter Tag Name" />
+                    </td>
+                    <td>
+                      <input class="form-control" [(ngModel)]="tag.value" placeholder="Enter Value" />
+                    </td>
+                    <td>
+                      <button class="btn-delete-icon" (click)="removeTag(i)" title="Delete Tag">
+                        🗑️
+                      </button>
+                    </td>
+                  </tr>
+                  <tr *ngIf="terminalTags.length === 0">
+                    <td colspan="3" class="no-tags">No tags added yet</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card-footer">
+            <button class="btn-add-tag" (click)="addTag()">
+              <span class="btn-icon">+</span> Add Tag
+            </button>
+          </div>
+        </div>
+
+        <div class="form-actions" style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 2rem;">
+          <button class="btn btn-secondary" (click)="onCancel()">Cancel</button>
+          <button class="btn btn-primary" (click)="onSubmit()">{{ isEditMode ? 'Update' :
+            'Submit' }}</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Additional Attributes Modal -->
+    <div class="modal-overlay" *ngIf="showAdditionalAttributesModal" (click)="closeAdditionalAttributesModal()">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>Additional Attributes</h3>
+          <button class="close-button" (click)="closeAdditionalAttributesModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <table class="attributes-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Value</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let attr of additionalAttributes; let i = index">
+                <td>{{ attr.name }}</td>
+                <td>{{ attr.value }}</td>
+                <td>
+                  <button class="btn-remove" (click)="removeAttribute(i)">Remove</button>
+                </td>
+              </tr>
+              <tr *ngIf="additionalAttributes.length === 0">
+                <td colspan="3" class="no-data">No additional attributes added</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="add-attribute-form" *ngIf="showAddAttributeForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Name</label>
+                <input class="form-control" [(ngModel)]="newAttribute.name" placeholder="Enter or select Name"
+                  list="attributeNames" [attr.list]="'attributeNames'" />
+                <datalist id="attributeNames">
+                  <option *ngFor="let attrName of attributeNameExamples" [value]="attrName">{{ attrName }}</option>
+                </datalist>
+              </div>
+              <div class="form-group">
+                <label>Value</label>
+                <input class="form-control" [(ngModel)]="newAttribute.value" placeholder="Enter Value" />
+              </div>
+              <div class="form-group">
+                <label>&nbsp;</label>
+                <button class="btn-add-attribute" (click)="addAttribute()">Add</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-add" (click)="showAddAttributeFields()">Add</button>
+          <button class="btn-save" (click)="saveAdditionalAttributes()">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

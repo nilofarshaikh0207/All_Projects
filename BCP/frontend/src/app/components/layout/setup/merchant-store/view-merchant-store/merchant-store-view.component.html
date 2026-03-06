@@ -1,0 +1,189 @@
+<div class="main-container">
+  <!-- Header -->
+  <div class="header">
+    <div class="name-box">
+
+      <h4>Merchant Store Details</h4>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="back-button">
+      <a routerLink="/layout/merchant-stores">
+        <i class="fa fa-arrow-circle-o-left" aria-hidden="true"></i> Back
+      </a>
+    </div>
+
+    <div class="action-button-group" *ngIf="merchantStore && !loading">
+      <button type="button" class="btn btn-primary" (click)="onEdit()">
+        <i class="fa fa-edit" aria-hidden="true"></i> Edit
+      </button>
+      <button type="button" class="btn btn-danger" (click)="onDelete()">
+        <i class="fa fa-trash" aria-hidden="true"></i> Delete
+      </button>
+    </div>
+  </div>
+
+
+  <!-- Content -->
+  <div class="main-content" *ngIf="merchantStore && !loading && !error">
+
+    <!-- Basic Information -->
+    <div class="info-name">
+      <i class="fa fa-info-circle" aria-hidden="true"></i>
+      <h6>Basic Information</h6>
+    </div>
+    <div class="table-row">
+      <div class="table-container">
+        <table class="table table-striped">
+          <tbody>
+            <tr>
+              <th scope="row">Store Name</th>
+              <th scope="col" class="highlight">{{ merchantStore.name }}</th>
+            </tr>
+            <tr>
+              <th scope="row">Store ID</th>
+              <th scope="col" class="highlight">{{ merchantStore.storeId }}</th>
+            </tr>
+            <tr>
+              <th scope="row">Merchant ID</th>
+              <th scope="col" class="highlight">{{ merchantStore.code }}</th>
+            </tr>
+            <tr>
+              <th scope="row">Description</th>
+              <th scope="col">{{ merchantStore.description || 'N/A' }}</th>
+            </tr>
+            <tr>
+              <th scope="row">Merchant</th>
+              <th scope="col" class="highlight">{{ merchantStore.merchant?.name || 'N/A' }}</th>
+            </tr>
+            <tr>
+              <th scope="row">Region</th>
+              <th scope="col">{{ merchantStore.region?.name || 'N/A' }}</th>
+            </tr>
+            <tr>
+              <th scope="row">Sub Merchant Store</th>
+              <th scope="col">{{ merchantStore.sublocation ? 'Yes' : 'No' }}</th>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Status Information -->
+    <div class="info-name mt-4">
+      <i class="fa fa-flag" aria-hidden="true"></i>
+      <h6>Status Information</h6>
+    </div>
+    <div class="table-row">
+      <div class="table-container">
+        <table class="table table-striped">
+          <tbody>
+            <tr>
+              <th scope="row">Status</th>
+              <th scope="col">
+                <span class="status-badge" [ngClass]="getStatus().toLowerCase()">
+                  <i class="fa" [ngClass]="getStatus() === 'Enabled' ? 'fa-check-circle' : 'fa-times-circle'"></i>
+                  {{ getStatus() }}
+                </span>
+              </th>
+            </tr>
+            <tr>
+              <th scope="row">POS Safety</th>
+              <th scope="col">
+                <span class="status-badge" [ngClass]="merchantStore.posSafetyFlag === 'Y' ? 'enabled' : 'disabled'">
+                  <i class="fa" [ngClass]="merchantStore.posSafetyFlag === 'Y' ? 'fa-shield' : 'fa-shield-alt'"></i>
+                  {{ merchantStore.posSafetyFlag === 'Y' ? 'Enabled' : 'Disabled' }}
+                </span>
+              </th>
+            </tr>
+            <tr>
+              <th scope="row">Active Since</th>
+              <th scope="col">{{ formatDate(merchantStore.activateOn) }}</th>
+            </tr>
+            <tr>
+              <th scope="row">Active To</th>
+              <th scope="col">{{ formatDate(merchantStore.expiryOn) }}</th>
+            </tr>
+            <tr>
+              <th scope="row">Deleted</th>
+              <th scope="col">{{ merchantStore.deleted === 'Y' ? 'Yes' : 'No' }}</th>
+            </tr>
+            <tr>
+              <th scope="row">Locked</th>
+              <th scope="col">{{ merchantStore.locked === 'Y' ? 'Yes' : 'No' }}</th>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Contact Information -->
+    <div class="info-name mt-4">
+      <i class="fa fa-address-book" aria-hidden="true"></i>
+      <h6>Contact Information</h6>
+    </div>
+    <div class="table-row">
+      <div class="table-container">
+        <table class="table table-striped">
+          <tbody>
+            <tr>
+              <th scope="row">Email</th>
+              <th scope="col">{{ merchantStore.locationDetailDto.email || 'N/A' }}</th>
+            </tr>
+            <tr>
+              <th scope="row">Phone</th>
+              <th scope="col">{{ merchantStore.locationDetailDto.phone || 'N/A' }}</th>
+            </tr>
+            <tr>
+              <th scope="row">Fax</th>
+              <th scope="col">{{ merchantStore.locationDetailDto.fax || 'N/A' }}</th>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Address Information -->
+    <div class="info-name mt-4">
+      <i class="fa fa-map-marker" aria-hidden="true"></i>
+      <h6>Address Information</h6>
+    </div>
+    <div class="table-row">
+      <div class="table-container">
+        <table class="table table-striped">
+          <tbody>
+            <tr>
+              <th scope="row">Address Line 1</th>
+              <th scope="col">{{ merchantStore.locationDetailDto.address1 || 'N/A' }}</th>
+            </tr>
+            <tr>
+              <th scope="row">City</th>
+              <th scope="col">{{ merchantStore.locationDetailDto.city || 'N/A' }}</th>
+            </tr>
+            <tr>
+              <th scope="row">ZIP Code</th>
+              <th scope="col">{{ merchantStore.locationDetailDto.zip || 'N/A' }}</th>
+            </tr>
+            <tr>
+              <th scope="row">Country</th>
+              <th scope="col">{{ merchantStore.locationDetailDto.country?.countryName || 'N/A' }}</th>
+            </tr>
+            <tr>
+              <th scope="row">State</th>
+              <th scope="col">{{ merchantStore.locationDetailDto.countryState?.stateName || 'N/A' }}</th>
+            </tr>
+            <tr>
+              <th scope="row">Latitude</th>
+              <th scope="col">{{ merchantStore.coordinates.lat || 'N/A' }}</th>
+            </tr>
+            <tr>
+              <th scope="row">Longitude</th>
+              <th scope="col">{{ merchantStore.coordinates.lng || 'N/A' }}</th>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

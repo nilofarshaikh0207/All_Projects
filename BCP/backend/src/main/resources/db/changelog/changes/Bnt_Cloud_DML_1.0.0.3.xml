@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+        http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="56" author="ganesh">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="device_type"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM device_type WHERE id = 1
+            </sqlCheck>
+        </preConditions>
+
+
+        <insert tableName="device_type">
+            <column name="id" valueNumeric="1"/>
+            <column name="code" value="POS-TERMINAL"/>
+            <column name="locked" value="0"/>
+            <column name="deleted" value="1"/>
+            <column name="created_by" valueNumeric="1"/>
+        </insert>
+
+        <insert tableName="device_type">
+            <column name="id" valueNumeric="2"/>
+            <column name="code" value="WEB-PORTAL"/>
+            <column name="locked" value="0"/>
+            <column name="deleted" value="1"/>
+            <column name="created_by" valueNumeric="1"/>
+        </insert>
+
+        <insert tableName="device_type">
+            <column name="id" valueNumeric="3"/>
+            <column name="code" value="SYSDEL3"/>
+            <column name="locked" value="0"/>
+            <column name="deleted" value="1"/>
+            <column name="created_by" valueNumeric="1"/>
+        </insert>
+
+        <insert tableName="device_type">
+            <column name="id" valueNumeric="4"/>
+            <column name="code" value="SYSDEL4"/>
+            <column name="locked" value="0"/>
+            <column name="deleted" value="1"/>
+            <column name="created_by" valueNumeric="1"/>
+        </insert>
+
+        <insert tableName="device_type">
+            <column name="id" valueNumeric="5"/>
+            <column name="code" value="ATM"/>
+            <column name="locked" value="0"/>
+            <column name="deleted" value="0"/>
+            <column name="created_by" valueNumeric="1"/>
+            <column name="updated_by" valueNumeric="1"/>
+        </insert>
+
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,95 @@
+plugins {
+    id 'java'
+    id 'war'
+    id 'org.springframework.boot' version '3.5.6'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'org.liquibase.gradle' version '2.2.1'
+}
+
+group = 'com.bnt'
+version = '0.0.1-SNAPSHOT'
+description = 'TCP Client-Server with Spring Integration'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Spring Boot
+    implementation 'org.springframework.boot:spring-boot-starter'
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-integration'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+    // IMPORTANT for WAR
+    providedRuntime 'org.springframework.boot:spring-boot-starter-tomcat'
+
+    // Spring Integration TCP
+    implementation 'org.springframework.integration:spring-integration-ip:6.4.4'
+    implementation 'org.springframework.integration:spring-integration-core'
+
+    // ISO / jPOS
+    implementation 'org.jpos:jpos:2.1.9'
+
+    // JPA
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+
+    // OpenAPI
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.5'
+
+    // DB
+    runtimeOnly 'com.mysql:mysql-connector-j'
+
+    //H2 database
+    runtimeOnly 'com.h2database:h2'
+
+    // Liquibase
+    implementation 'org.liquibase:liquibase-core'
+
+    // Lombok
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    // Testing
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+}
+
+def isWindows = System.getProperty('os.name').toLowerCase().contains('windows')
+
+task npmInstall(type: Exec) {
+    workingDir '../tango_simulator_ui'
+    if (isWindows) {
+        commandLine 'cmd', '/c', 'npm', 'install'
+    } else {
+        commandLine 'npm', 'install'
+    }
+}
+
+task buildUi(type: Exec) {
+    dependsOn npmInstall
+    workingDir '../tango_simulator_ui'
+    if (isWindows) {
+        commandLine 'cmd', '/c', 'npx', 'ng', 'build', '--configuration', 'production', '--base-href', '/'
+    } else {
+        commandLine 'npx', 'ng', 'build', '--configuration', 'production', '--base-href', '/'
+    }
+}
+
+task copyUi(type: Sync) {
+    dependsOn buildUi
+
+    from('../tango_simulator_ui/dist/tango_simulator_ui/browser')
+    from('../tango_simulator_ui/dist/tango_simulator_ui') {
+        include '3rdpartylicenses.txt'
+    }
+
+    into "$buildDir/resources/main/static"
+}
+
+processResources.dependsOn copyUi

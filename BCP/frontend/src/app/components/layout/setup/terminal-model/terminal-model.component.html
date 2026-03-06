@@ -1,0 +1,58 @@
+<div class="main-container">
+    <div class="header">
+      <div class="name-box">
+        <i class="fa fa-bars" aria-hidden="true"></i>
+        <h4>Terminal Model</h4>
+      </div>
+      <div class="search-box">
+        <input type="text" class="form-control" placeholder="Type to Search by Name" [(ngModel)]="searchQuery"
+          (keyup.enter)="onSearch()" />
+        <button id="reset-button" (click)="onReset()">Reset</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div></div>
+      <div class="create-button">
+        <button class="btn btn-primary" (click)="onCreate()">
+          <i class="fa fa-plus-circle" aria-hidden="true"></i>
+          Create Terminal Model
+        </button>
+      </div>
+    </div>
+
+    <div class="main-content">
+      <div class="table-container">
+        <table class="table table-striped">
+          <caption class="sr-only">List of terminal models with their details including name, vendor, type, siting and action</caption>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Vendor</th>
+              <th>Type</th>
+              <th>Siting</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Show rows only if filteredModels has data -->
+            <ng-container *ngIf="filteredModels.length > 0">
+              <tr *ngFor="let model of filteredModels; let i = index">
+                <td>{{ model.modelname }}</td>
+                <td>{{ model.vendor?.name || '-' }}</td>
+                <td>{{ model.type?.type || '-' }}</td>
+                <td>{{ model.siting?.name || '-' }}</td>
+                <td id="actions">
+                  <a id="edit" (click)="navigateToEditModel(model.id!)">Edit</a>
+                  <a id="delete" (click)="deleteModel(model.id!, model.modelname)">Delete</a>
+                  <!-- <a id="view-details" (click)="navigateToViewModel(model.id!)">View Details</a> -->
+                </td>
+              </tr>
+            </ng-container>
+
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>

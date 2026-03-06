@@ -1,0 +1,19 @@
+package com.bnt.bcp.databasesync.dto;
+
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
+
+@Getter
+@Setter
+@ToString
+public class AtmMerchantDto extends BaseDto {
+    private Integer merchantInstitution;
+    private String code;
+    private String name;
+    private String description;
+    private Character locked;
+    private Character deleted;
+    private AtmMerchantOptionDto atmOption;
+    private DetailSyncDto addressDetail;
+}

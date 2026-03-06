@@ -1,0 +1,93 @@
+<div class="main-container">
+
+  <div class="header">
+    <div class="name-box">
+      <i class="fa fa-bars" aria-hidden="true"></i>
+      <h4>Create Terminal Model</h4>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="back-link">
+      <a routerLink="/layout/terminal-models">
+        <i class="fa fa-arrow-circle-o-left" aria-hidden="true"></i>
+        Back
+      </a>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="form-container">
+      <form [formGroup]="terminalModelForm" (ngSubmit)="onSubmit()">
+
+        <div class="form-group">
+          <label for="name" class="form-label">Name <span class="required"><i id="asterisk">*</i></span></label>
+          <input
+            type="text"
+            id="name"
+            class="form-control"
+            formControlName="name"
+            placeholder="Name"
+            [class.is-invalid]="isFieldInvalid('name')"
+          >
+          <div class="invalid-feedback" *ngIf="isFieldInvalid('name')">
+            <small *ngIf="terminalModelForm.get('name')?.errors?.['required']">Name is required.</small>
+            <small *ngIf="terminalModelForm.get('name')?.errors?.['minlength']">Name must be at least 2 characters long.</small>
+            <small *ngIf="terminalModelForm.get('name')?.errors?.['maxlength']">Name cannot exceed 100 characters.</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="terminalVendor" class="form-label">Terminal Vendor <span class="required"><i id="asterisk">*</i></span></label>
+          <select
+            id="terminalVendor"
+            class="form-control"
+            formControlName="terminalVendorId"
+            [class.is-invalid]="isFieldInvalid('terminalVendorId')"
+          >
+            <option value="">Terminal Vendor</option>
+            <option *ngFor="let vendor of vendors" [value]="vendor.id">{{ vendor.name }}</option>
+          </select>
+          <div class="invalid-feedback" *ngIf="isFieldInvalid('terminalVendorId')">
+            <small *ngIf="terminalModelForm.get('terminalVendorId')?.errors?.['required']">Terminal Vendor is required.</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="terminalType" class="form-label">Terminal Type <span class="required"><i id="asterisk">*</i></span></label>
+          <select
+            id="terminalType"
+            class="form-control"
+            formControlName="terminalTypeId"
+            [class.is-invalid]="isFieldInvalid('terminalTypeId')"
+          >
+            <option value="">Terminal Type</option>
+            <option *ngFor="let type of types" [value]="type.id">{{ type.type }}</option>
+          </select>
+          <div class="invalid-feedback" *ngIf="isFieldInvalid('terminalTypeId')">
+            <small *ngIf="terminalModelForm.get('terminalTypeId')?.errors?.['required']">Terminal Type is required.</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="terminalSiting" class="form-label">Terminal Siting</label>
+          <select
+            id="terminalSiting"
+            class="form-control"
+            formControlName="terminalSitingId"
+          >
+            <option value="">Terminal Siting</option>
+            <option *ngFor="let siting of sitings" [value]="siting.id">{{ siting.name }}</option>
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" (click)="onCancel()">Cancel</button>
+          <button type="submit" class="btn btn-primary"> Submit</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+</div>

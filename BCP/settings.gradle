@@ -1,0 +1,5 @@
+rootProject.name = 'bnt-cloud-portal'
+
+include 'backend'
+include 'frontend'
+include 'dataclient'

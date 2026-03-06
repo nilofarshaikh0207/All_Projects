@@ -1,0 +1,155 @@
+<div class="main-container">
+  <div class="header">
+    <div class="name-box">
+      <i class="fa fa-bars" aria-hidden="true"></i>
+      <h4>View Merchant Terminal</h4>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="back-button">
+      <a (click)="onBack()" style="cursor: pointer;">
+        <i class="fa fa-arrow-circle-o-left" aria-hidden="true"></i>
+        Back
+      </a>
+    </div>
+    <div class="action-button-group" *ngIf="merchantTerminal && !loading">
+      <button type="button" class="btn btn-primary" (click)="onEdit()">
+        <i class="fa fa-edit" aria-hidden="true"></i> Edit
+      </button>
+    </div>
+  </div>
+
+  <div class="main-content" *ngIf="merchantTerminal && !loading">
+    <!-- General Info -->
+    <div class="info-name">
+      <i class="fa fa-info-circle" aria-hidden="true"></i>
+      <h6>General Information</h6>
+    </div>
+    <div class="table-row">
+      <div class="table-container">
+        <table class="table table-striped">
+          <tbody>
+            <tr>
+              <th scope="row" style="width: 35%">Terminal Name</th>
+              <td>{{ merchantTerminal.name }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Mac Address</th>
+              <td>{{ merchantTerminal.macAddress }}</td>
+            </tr>
+            <tr>
+              <th scope="row">EPP Serial Number</th>
+              <td>{{ merchantTerminal.eppSerialNumber }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Description</th>
+              <td>{{ merchantTerminal.description || 'N/A' }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Active Since</th>
+              <td>{{ merchantTerminal.activateOn | date:'mediumDate' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Device Info -->
+    <div class="info-name mt-4">
+      <i class="fa fa-desktop" aria-hidden="true"></i>
+      <h6>Device Information</h6>
+    </div>
+    <div class="table-row">
+      <div class="table-container">
+        <table class="table table-striped">
+          <tbody>
+            <tr>
+              <th scope="row" style="width: 35%">Device Type</th>
+              <td>{{ merchantTerminal.deviceType }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Device Model Type</th>
+              <td>{{ merchantTerminal.deviceModelType }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Merchant Info -->
+    <div class="info-name mt-4">
+      <i class="fa fa-building" aria-hidden="true"></i>
+      <h6>Merchant Information</h6>
+    </div>
+    <div class="table-row">
+      <div class="table-container">
+        <table class="table table-striped">
+          <tbody>
+            <tr>
+              <th scope="row" style="width: 35%">Merchant Group</th>
+              <td>{{ merchantTerminal.merchantGroup }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Merchant Chain</th>
+              <td>{{ merchantTerminal.merchantChain }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Merchant Store</th>
+              <td>{{ merchantTerminal.merchantStore }}</td>
+            </tr>
+            <tr>
+              <th scope="row">ATM Terminal ID</th>
+              <td>{{ merchantTerminal.atmTerminalId || 'N/A' }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Branch Sort Code</th>
+              <td>{{ merchantTerminal.branchSortCode || 'N/A' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="info-name mt-4">
+      <i class="fa fa-cogs" aria-hidden="true"></i>
+      <h6>Settings</h6>
+    </div>
+    <div class="table-row">
+      <div class="table-container">
+        <table class="table table-striped">
+          <tbody>
+            <tr>
+              <th scope="row" style="width: 35%">Status</th>
+              <td>
+                <div class="custom-control custom-switch">
+                  <input type="checkbox" class="custom-control-input" id="viewStatus"
+                    [checked]="merchantTerminal.status" (change)="onToggleChange('status', $event)">
+                  <label class="custom-control-label" for="viewStatus"></label>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">POS Safety</th>
+              <td>
+                <div class="custom-control custom-switch">
+                  <input type="checkbox" class="custom-control-input" id="viewPosSafety"
+                    [checked]="merchantTerminal.posSafety" (change)="onToggleChange('posSafety', $event)">
+                  <label class="custom-control-label" for="viewPosSafety"></label>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="no-data" *ngIf="!merchantTerminal && !loading">
+    <p>No Record Found</p>
+    <p class="sub-message">The merchant terminal you are looking for does not exist or has been removed.</p>
+    <button class="btn-secondary" (click)="onBack()">Back to List</button>
+  </div>
+</div>

@@ -1,0 +1,48 @@
+<div class="main-container">
+
+  <div class="header">
+    <div class="name-box">
+      <i class="fa fa-bars" aria-hidden="true"></i>
+      <h4>Region</h4>
+    </div>
+  </div>
+
+  <div class="section">
+    <div></div>
+    <div class="create-button">
+      <button class="btn btn-primary" type="submit" (click)="navigateToCreateRegion()">
+        <a routerLink="/currency/create">
+          <i class="fa fa-plus-circle" aria-hidden="true"></i>
+          Create Region
+        </a>
+      </button>
+
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="table-container">
+      <table class="table table-striped">
+        <caption class="sr-only">List of Region</caption>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let region of regions">
+          <td>{{ region.name }}</td>
+          <td class="action-buttons">
+            <div class="d-flex flex-column">
+<!--              <a id="edit" (click)="navigateToEditRegion(region.id!)">Edit</a>-->
+              <a id="delete" (click)="deleteRegion(region.id!, region.name)">Delete</a>
+            </div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

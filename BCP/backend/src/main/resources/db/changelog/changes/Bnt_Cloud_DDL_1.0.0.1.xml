@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="7" author="Vaibhav">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="institution"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="institution">
+            <column autoIncrement="true" name="id" type="INT">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="code" type="VARCHAR(15)">
+                <constraints nullable="false" unique="true" />
+            </column>
+            <column name="name" type="VARCHAR(150)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="description" type="VARCHAR(512)"/>
+            <column name="activate_on" type="datetime">
+                <constraints nullable="false"/>
+            </column>
+            <column name="expiry_on" type="datetime">
+                <constraints nullable="false"/>
+            </column>
+            <column name="locked" type="CHAR(1)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted" type="CHAR(1)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="CURRENT_TIMESTAMP" name="created_on" type="datetime">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="smallint">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="CURRENT_TIMESTAMP" name="updated_on" type="datetime">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_by" type="smallint"/>
+        </createTable>
+
+        <addForeignKeyConstraint baseColumnNames="created_by" baseTableName="institution"
+                                 constraintName="fk_institution_cby"
+                                 referencedColumnNames="id" referencedTableName="system_user"
+                                 onDelete="NO ACTION" onUpdate="NO ACTION" validate="true"/>
+
+        <addForeignKeyConstraint baseColumnNames="updated_by" baseTableName="institution"
+                                 constraintName="fk_institution_uby"
+                                 referencedColumnNames="id" referencedTableName="system_user"
+                                 onDelete="NO ACTION" onUpdate="NO ACTION" validate="true"/>
+    </changeSet>
+
+    <changeSet id="8" author="Vaibhav">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="institution_detail"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="institution_detail">
+            <column name="id" type="INT">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="address_1" type="VARCHAR(256)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="address_2" type="VARCHAR(256)"/>
+            <column name="city" type="VARCHAR(50)"/>
+            <column name="state" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="postal_code" type="VARCHAR(15)"/>
+            <column name="country" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="phone" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="fax" type="VARCHAR(20)"/>
+            <column name="website" type="VARCHAR(100)"/>
+            <column name="official_email" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="CURRENT_TIMESTAMP" name="created_on" type="datetime">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="smallint">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="CURRENT_TIMESTAMP" name="updated_on" type="datetime">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_by" type="smallint"/>
+        </createTable>
+
+        <addForeignKeyConstraint baseColumnNames="created_by" baseTableName="institution_detail"
+                                 constraintName="fk_institution_detail_cby"
+                                 referencedColumnNames="id" referencedTableName="system_user"
+                                 onDelete="NO ACTION" onUpdate="NO ACTION" validate="true"/>
+
+        <addForeignKeyConstraint baseColumnNames="updated_by" baseTableName="institution_detail"
+                                 constraintName="fk_institution_detail_uby"
+                                 referencedColumnNames="id" referencedTableName="system_user"
+                                 onDelete="NO ACTION" onUpdate="NO ACTION" validate="true"/>
+
+        <addForeignKeyConstraint baseColumnNames="country" baseTableName="institution_detail"
+                                 constraintName="fk_institution_detail_ctry"
+                                 referencedColumnNames="id" referencedTableName="country"
+                                 onDelete="NO ACTION" onUpdate="NO ACTION" validate="true"/>
+
+        <addForeignKeyConstraint baseColumnNames="state" baseTableName="institution_detail"
+                                 constraintName="fk_institution_detail_state"
+                                 referencedColumnNames="id" referencedTableName="country_state"
+                                 onDelete="NO ACTION" onUpdate="NO ACTION" validate="true"/>
+
+        <addForeignKeyConstraint baseColumnNames="id" baseTableName="institution_detail"
+                                 constraintName="fk_institution_detail_id"
+                                 referencedColumnNames="id" referencedTableName="institution"
+                                 onDelete="NO ACTION" onUpdate="NO ACTION" validate="true"/>
+    </changeSet>
+
+    <changeSet id="9" author="Vaibhav">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="merchant_category_code"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="merchant_category_code">
+            <column autoIncrement="true" name="id" type="INT">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="code" type="VARCHAR(4)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="active" type="VARCHAR(1)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(250)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="CURRENT_TIMESTAMP" name="created_on" type="datetime">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="smallint">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="CURRENT_TIMESTAMP" name="updated_on" type="datetime">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_by" type="smallint"/>
+        </createTable>
+
+        <addForeignKeyConstraint baseColumnNames="created_by" baseTableName="merchant_category_code"
+                                 constraintName="fk_merchant_category_code_cby"
+                                 referencedColumnNames="id" referencedTableName="system_user"
+                                 onDelete="NO ACTION" onUpdate="NO ACTION" validate="true"/>
+
+        <addForeignKeyConstraint baseColumnNames="updated_by" baseTableName="merchant_category_code"
+                                 constraintName="fk_merchant_category_code_uby"
+                                 referencedColumnNames="id" referencedTableName="system_user"
+                                 onDelete="NO ACTION" onUpdate="NO ACTION" validate="true"/>
+    </changeSet>
+
+    <changeSet id="10" author="Vaibhav">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="merchant_institution"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="merchant_institution">
+            <column autoIncrement="true" name="id" type="INT">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="institution_id" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="acquirer_id" type="INT"/>
+            <column name="code" type="VARCHAR(15)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(50)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="description" type="VARCHAR(512)"/>
+            <column name="additional_attributes" type="json">
+                <constraints nullable="true"/>
+            </column>
+            <column name="activate_on" type="datetime">
+                <constraints nullable="false"/>
+            </column>
+            <column name="expiry_on" type="datetime">
+                <constraints nullable="false"/>
+            </column>
+            <column name="locked" type="CHAR(1)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted" type="CHAR(1)"/>
+            <column defaultValueComputed="CURRENT_TIMESTAMP" name="created_on" type="datetime">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="smallint">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="CURRENT_TIMESTAMP" name="updated_on" type="datetime">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_by" type="smallint"/>
+        </createTable>
+
+        <addForeignKeyConstraint baseColumnNames="acquirer_id" baseTableName="merchant_institution"
+                                 constraintName="fk_merchant_institution_aid"
+                                 referencedColumnNames="id" referencedTableName="acquirer_id_config"
+                                 onDelete="NO ACTION" onUpdate="NO ACTION" validate="true"/>
+
+        <addForeignKeyConstraint baseColumnNames="institution_id" baseTableName="merchant_institution"
+                                 constraintName="fk_merchant_institution_instid"
+                                 referencedColumnNames="id" referencedTableName="institution"
+                                 onDelete="NO ACTION" onUpdate="NO ACTION" validate="true"/>
+
+        <addForeignKeyConstraint baseColumnNames="created_by" baseTableName="merchant_institution"
+                                 constraintName="fk_merchant_institution_cby"
+                                 referencedColumnNames="id" referencedTableName="system_user"
+                                 onDelete="NO ACTION" onUpdate="NO ACTION" validate="true"/>
+
+        <addForeignKeyConstraint baseColumnNames="updated_by" baseTableName="merchant_institution"
+                                 constraintName="fk_merchant_institution_uby"
+                                 referencedColumnNames="id" referencedTableName="system_user"
+                                 onDelete="NO ACTION" onUpdate="NO ACTION" validate="true"/>
+
+        <createIndex tableName="merchant_institution" indexName="code" unique="true">
+            <column name="code"/>
+            <column name="institution_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="11" author="Vaibhav">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="merchant_institution_detail"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="merchant_institution_detail">
+            <column name="id" type="INT">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="address_1" type="VARCHAR(256)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="address_2" type="VARCHAR(256)"/>
+            <column name="city" type="VARCHAR(50)"/>
+            <column name="state" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="postal_code" type="VARCHAR(15)"/>
+            <column name="country" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="phone" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="fax" type="VARCHAR(20)"/>
+            <column name="website" type="VARCHAR(100)"/>
+            <column name="official_email" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="CURRENT_TIMESTAMP" name="created_on" type="datetime">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="smallint">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="CURRENT_TIMESTAMP" name="updated_on" type="datetime">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_by" type="smallint"/>
+        </createTable>
+
+        <addForeignKeyConstraint baseColumnNames="created_by" baseTableName="merchant_institution_detail"
+                                 constraintName="fk_merchant_institution_detail_cby"
+                                 referencedColumnNames="id" referencedTableName="system_user"
+                                 onDelete="NO ACTION" onUpdate="NO ACTION" validate="true"/>
+
+        <addForeignKeyConstraint baseColumnNames="updated_by" baseTableName="merchant_institution_detail"
+                                 constraintName="fk_merchant_institution_detail_uby"
+                                 referencedColumnNames="id" referencedTableName="system_user"
+                                 onDelete="NO ACTION" onUpdate="NO ACTION" validate="true"/>
+
+        <addForeignKeyConstraint baseColumnNames="country" baseTableName="merchant_institution_detail"
+                                 constraintName="fk_merchant_institution_detail_ctry"
+                                 referencedColumnNames="id" referencedTableName="country"
+                                 onDelete="NO ACTION" onUpdate="NO ACTION" validate="true"/>
+
+        <addForeignKeyConstraint baseColumnNames="state" baseTableName="merchant_institution_detail"
+                                 constraintName="fk_merchant_institution_detail_state"
+                                 referencedColumnNames="id" referencedTableName="country_state"
+                                 onDelete="NO ACTION" onUpdate="NO ACTION" validate="true"/>
+
+        <addForeignKeyConstraint baseColumnNames="id" baseTableName="merchant_institution_detail"
+                                 constraintName="fk_merchant_institution_detail_id"
+                                 referencedColumnNames="id" referencedTableName="merchant_institution"
+                                 onDelete="NO ACTION" onUpdate="NO ACTION" validate="true"/>
+    </changeSet>
+
+</databaseChangeLog>

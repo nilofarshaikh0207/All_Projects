@@ -1,0 +1,19 @@
+plugins {
+    id 'base'
+}
+
+clean {
+    delete 'dist'
+}
+
+task npmBuild(type: Exec) {
+    workingDir '.'
+    if (System.getProperty('os.name').toLowerCase().contains('windows')) {
+        commandLine 'cmd', '/c', 'npm', 'run', 'build'
+    } else {
+        commandLine 'npm', 'run', 'build'
+    }
+}
+
+build.dependsOn npmBuild
+

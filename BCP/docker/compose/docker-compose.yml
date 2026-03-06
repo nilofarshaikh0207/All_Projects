@@ -1,0 +1,117 @@
+services:
+
+  bntcp-backend:
+    build:
+      context: ../../backend
+      dockerfile: docker/Dockerfile
+    image: devbntcps/bnt-cloud-portal:${IMAGE_VERSION}
+    container_name: bntcp-backend
+    ports:
+      - "${BACKEND_PORT}:${SERVER_PORT_BACKEND}"
+    environment:
+      SERVER_PORT: ${SERVER_PORT_BACKEND}
+      MYSQL_DB_HOST: ${MYSQL_DB_HOST}
+      MYSQL_DB_PORT: ${MYSQL_DB_PORT}
+      MYSQL_DB_NAME: ${MYSQL_DB_NAME_BNTCP}
+      MYSQL_DB_USERNAME: ${MYSQL_DB_USERNAME}
+      MYSQL_DB_PASSWORD: ${MYSQL_DB_PASSWORD}
+    networks:
+      - bnt-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:${SERVER_PORT_BACKEND}/actuator/health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+
+  bntcp-dataclient-1-atm:
+    build:
+      context: ../../dataclient
+      dockerfile: docker/Dockerfile
+    image: devbntcps/bntcp-dataclient:${IMAGE_VERSION}
+    container_name: bntcp-dataclient-1-atm
+    ports:
+      - "${DATACLIENT_PORT_1}:${SERVER_PORT_DATACLIENT}"
+    environment:
+      BACKEND_URL: ${BACKEND_SYNC_URL}
+      COMPONENT_NAME: ${COMPONENT_NAME_1}
+      SERVER_PORT: ${SERVER_PORT_DATACLIENT}
+      MYSQL_DB_HOST: ${MYSQL_DB_HOST}
+      MYSQL_DB_PORT: ${MYSQL_DB_PORT}
+      MYSQL_DB_NAME: ${MYSQL_DB_NAME_DATACLIENT_1}
+      MYSQL_DB_USERNAME: ${MYSQL_DB_USERNAME}
+      MYSQL_DB_PASSWORD: ${MYSQL_DB_PASSWORD}
+    depends_on:
+      bntcp-backend:
+        condition: service_healthy
+    networks:
+      - bnt-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:${SERVER_PORT_DATACLIENT}/actuator/health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+
+  bntcp-dataclient-2-hsm:
+    build:
+      context: ../../dataclient
+      dockerfile: docker/Dockerfile
+    image: devbntcps/bntcp-dataclient:${IMAGE_VERSION}
+    container_name: bntcp-dataclient-2-hsm
+    ports:
+      - "${DATACLIENT_PORT_2}:${SERVER_PORT_DATACLIENT}"
+    environment:
+      BACKEND_URL: ${BACKEND_SYNC_URL}
+      COMPONENT_NAME: ${COMPONENT_NAME_2}
+      SERVER_PORT: ${SERVER_PORT_DATACLIENT}
+      MYSQL_DB_HOST: ${MYSQL_DB_HOST}
+      MYSQL_DB_PORT: ${MYSQL_DB_PORT}
+      MYSQL_DB_NAME: ${MYSQL_DB_NAME_DATACLIENT_2}
+      MYSQL_DB_USERNAME: ${MYSQL_DB_USERNAME}
+      MYSQL_DB_PASSWORD: ${MYSQL_DB_PASSWORD}
+    depends_on:
+      bntcp-backend:
+        condition: service_healthy
+    networks:
+      - bnt-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:${SERVER_PORT_DATACLIENT}/actuator/health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+
+  bntcp-dataclient-3-switch:
+    build:
+      context: ../../dataclient
+      dockerfile: docker/Dockerfile
+    image: devbntcps/bntcp-dataclient:${IMAGE_VERSION}
+    container_name: bntcp-dataclient-3-switch
+    ports:
+      - "${DATACLIENT_PORT_3}:${SERVER_PORT_DATACLIENT}"
+    environment:
+      BACKEND_URL: ${BACKEND_SYNC_URL}
+      COMPONENT_NAME: ${COMPONENT_NAME_3}
+      SERVER_PORT: ${SERVER_PORT_DATACLIENT}
+      MYSQL_DB_HOST: ${MYSQL_DB_HOST}
+      MYSQL_DB_PORT: ${MYSQL_DB_PORT}
+      MYSQL_DB_NAME: ${MYSQL_DB_NAME_DATACLIENT_3}
+      MYSQL_DB_USERNAME: ${MYSQL_DB_USERNAME}
+      MYSQL_DB_PASSWORD: ${MYSQL_DB_PASSWORD}
+    depends_on:
+      bntcp-backend:
+        condition: service_healthy
+    networks:
+      - bnt-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:${SERVER_PORT_DATACLIENT}/actuator/health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+
+networks:
+  bnt-network:
+    driver: bridge
+    external: true

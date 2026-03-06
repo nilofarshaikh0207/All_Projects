@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="21" author="Vaibhav" failOnError="false">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="terminal"/></not>
+        </preConditions>
+        <createTable tableName="terminal">
+            <column name="id" type="INT" autoIncrement="true"><constraints primaryKey="true"/></column>
+            <column name="device_id" type="INT"/>
+            <column name="macaddress" type="VARCHAR(50)"/>
+            <column name="eppserialnumber" type="VARCHAR(50)"/>
+            <column name="rkl_flag" type="TINYINT"/>
+            <column name="institution_group" type="INT"/>
+            <column name="description" type="VARCHAR(50)"/>
+            <column name="terminal_model" type="INT"/>
+            <column name="address_detail" type="INT"/>
+            <column name="atm_option" type="INT"/>
+            <column name="terminalid" type="VARCHAR(50)"/>
+            <column name="inheritaddressfromlocation" type="smallint"/>
+            <column name="branchsortcode" type="VARCHAR(150)"/>
+            <column name="deleted" type="CHAR(1)"/>
+            <column name="created_on" type="datetime"/>
+            <column name="created_by" type="INT"/>
+            <column name="updated_on" type="datetime"/>
+            <column name="updated_by" type="INT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="22" author="Vaibhav">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="terminal_address_detail"/></not>
+        </preConditions>
+        <createTable tableName="terminal_address_detail">
+            <column name="id" type="INT" autoIncrement="true"><constraints primaryKey="true"/></column>
+            <column name="address_1" type="VARCHAR(150)"/>
+            <column name="address_2" type="VARCHAR(150)"/>
+            <column name="city" type="VARCHAR(50)"/>
+            <column name="postal_code" type="VARCHAR(50)"/>
+            <column name="country" type="INT"/>
+            <column name="phone" type="VARCHAR(50)"/>
+            <column name="official_email" type="VARCHAR(50)"/>
+            <column name="latitude" type="DOUBLE"/>
+            <column name="longitude" type="DOUBLE"/>
+            <column name="created_on" type="datetime"/>
+            <column name="created_by" type="INT"/>
+            <column name="updated_on" type="datetime"/>
+            <column name="updated_by" type="INT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="23" author="Vaibhav">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="terminal_option"/></not>
+        </preConditions>
+        <createTable tableName="terminal_option">
+            <column name="id" type="INT" autoIncrement="true"><constraints primaryKey="true"/></column>
+            <column name="currency_inherit" type="INT"/>
+            <column name="currency" type="INT"/>
+            <column name="dcc_flag" type="TINYINT"/>
+            <column name="dcc_inherit" type="INT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="24" author="Vaibhav">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="atm_option"/></not>
+        </preConditions>
+        <createTable tableName="atm_option">
+            <column name="id" type="INT" autoIncrement="true"><constraints primaryKey="true"/></column>
+            <column name="merchantid" type="INT"/>
+            <column name="currency" type="VARCHAR(255)"/>
+            <column name="dccflag" type="TINYINT(1)"/>
+            <column name="masterkeyexpirytimeunit" type="VARCHAR(255)"/>
+            <column name="pinkeyexpirytimeunit" type="VARCHAR(255)"/>
+            <column name="masterkeyexpiryvalue" type="INT"/>
+            <column name="pinkeyexpiryperiod" type="INT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="25" author="Vaibhav">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="terminal_type"/></not>
+        </preConditions>
+        <createTable tableName="terminal_type">
+            <column name="id" type="INT" autoIncrement="true"><constraints primaryKey="true"/></column>
+            <column name="type" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="status" type="smallint"/>
+            <column name="deleted" type="smallint"><constraints nullable="false"/></column>
+            <column name="created_on" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="created_by" type="smallint"><constraints nullable="false"/></column>
+            <column name="updated_on" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="updated_by" type="smallint"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="26" author="Vaibhav">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="terminal_vendor"/></not>
+        </preConditions>
+        <createTable tableName="terminal_vendor">
+            <column name="id" type="INT" autoIncrement="true"><constraints primaryKey="true"/></column>
+            <column name="name" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="status" type="smallint"/>
+            <column name="deleted" type="smallint"><constraints nullable="false"/></column>
+            <column name="created_on" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="created_by" type="smallint"><constraints nullable="false"/></column>
+            <column name="updated_on" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="updated_by" type="smallint"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="27" author="Vaibhav">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="terminal_siting"/></not>
+        </preConditions>
+        <createTable tableName="terminal_siting">
+            <column name="id" type="INT" autoIncrement="true"><constraints primaryKey="true"/></column>
+            <column name="name" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="status" type="smallint"/>
+            <column name="deleted" type="smallint"><constraints nullable="false"/></column>
+            <column name="created_on" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="created_by" type="smallint"><constraints nullable="false"/></column>
+            <column name="updated_on" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="updated_by" type="smallint"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="28" author="Vaibhav">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="terminal_model"/></not>
+        </preConditions>
+        <createTable tableName="terminal_model">
+            <column name="id" type="INT" autoIncrement="true"><constraints primaryKey="true"/></column>
+            <column name="modelname" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="vendor" type="INT"/>
+            <column name="type" type="INT"/>
+            <column name="siting" type="INT"/>
+            <column name="status" type="smallint"/>
+            <column name="deleted" type="smallint"><constraints nullable="false"/></column>
+            <column name="created_on" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="created_by" type="smallint"><constraints nullable="false"/></column>
+            <column name="updated_on" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="updated_by" type="smallint"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="29" author="Vaibhav">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="lookup_type"/></not>
+        </preConditions>
+        <createTable tableName="lookup_type">
+            <column name="id" type="INT" autoIncrement="true"><constraints primaryKey="true"/></column>
+            <column name="name" type="VARCHAR(50)" valueComputed="upper(name)"><constraints nullable="false" unique="true"/></column>
+            <column name="description" type="VARCHAR(100)"/>
+            <column name="modifiable" type="CHAR(1)" defaultValue="0"><constraints nullable="false"/></column>
+            <column name="created_on" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="created_by" type="smallint"><constraints nullable="false"/></column>
+            <column name="updated_on" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="updated_by" type="smallint"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="30" author="Vaibhav">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="lookup_value"/></not>
+        </preConditions>
+        <createTable tableName="lookup_value">
+            <column name="id" type="INT" autoIncrement="true"><constraints primaryKey="true"/></column>
+            <column name="lookup_type" type="INT"><constraints nullable="false"/></column>
+            <column name="value" type="VARCHAR(100)" valueComputed="upper(value)"><constraints nullable="false"/></column>
+            <column name="description" type="VARCHAR(100)"/>
+            <column name="modifiable" type="CHAR(1)" defaultValue="0"><constraints nullable="false"/></column>
+            <column name="active" type="CHAR(1)" defaultValue="1"><constraints nullable="false"/></column>
+            <column name="created_on" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="created_by" type="smallint"><constraints nullable="false"/></column>
+            <column name="updated_on" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="updated_by" type="smallint"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="31" author="Vaibhav">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="bin_master"/></not>
+        </preConditions>
+        <createTable tableName="bin_master">
+            <column name="id" type="INT" autoIncrement="true"><constraints primaryKey="true"/></column>
+            <column name="file_name" type="VARCHAR(50)"/>
+            <column name="uploaded_on" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="activate_on" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="active" type="CHAR(1)"><constraints nullable="false"/></column>
+            <column name="created_on" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="created_by" type="smallint"><constraints nullable="false"/></column>
+            <column name="updated_on" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="updated_by" type="smallint"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="32" author="Vaibhav">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="bin_table"/></not>
+        </preConditions>
+        <createTable tableName="bin_table">
+            <column name="id" type="INT" autoIncrement="true"><constraints primaryKey="true"/></column>
+            <column name="bin_master_id" type="INT"/>
+            <column name="brand" type="VARCHAR(50)"><constraints nullable="false"/></column>
+            <column name="card_product" type="VARCHAR(100)"/>
+            <column name="bin" type="VARCHAR(50)"><constraints nullable="false"/></column>
+            <column name="bin_attributes" type="json"><constraints nullable="false"/></column>
+            <column name="onus" type="CHAR(1)" defaultValue="N"><constraints nullable="false"/></column>
+            <column name="mod10" type="CHAR(1)" defaultValue="N"><constraints nullable="false"/></column>
+            <column name="international" type="CHAR(1)" defaultValue="N"><constraints nullable="false"/></column>
+            <column name="product_type" type="CHAR(1)" defaultValue="C"><constraints nullable="false"/></column>
+            <column name="length" type="VARCHAR(30)"/>
+            <column name="created_on" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="created_by" type="smallint"><constraints nullable="false"/></column>
+            <column name="updated_on" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="updated_by" type="smallint"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="33" author="Vaibhav">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="region"/></not>
+        </preConditions>
+        <createTable tableName="region">
+            <column name="id" type="INT" autoIncrement="true"><constraints primaryKey="true"/></column>
+            <column name="name" type="VARCHAR(50)"/>
+            <column name="locked" type="CHAR(1)"/>
+            <column name="deleted" type="CHAR(1)"/>
+            <column name="created_on" type="datetime"/>
+            <column name="created_by" type="INT"/>
+            <column name="updated_on" type="datetime"/>
+            <column name="updated_by" type="INT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="34" author="Vaibhav">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="location_atm"/></not>
+        </preConditions>
+        <createTable tableName="location_atm">
+            <column name="id" type="INT" autoIncrement="true"><constraints primaryKey="true"/></column>
+            <column name="region" type="INT"/>
+            <column name="location_id" type="INT"/>
+            <column name="sublocation" type="TINYINT"/>
+            <column name="sublocationid" type="INT"/>
+            <column name="locked" type="CHAR(1)"/>
+            <column name="deleted" type="CHAR(1)"/>
+            <column name="created_on" type="datetime"/>
+            <column name="created_by" type="INT"/>
+            <column name="updated_on" type="datetime"/>
+            <column name="updated_by" type="INT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="35" author="Vaibhav">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="tag"/></not>
+        </preConditions>
+        <createTable tableName="tag">
+            <column name="id" type="INT" autoIncrement="true"><constraints primaryKey="true"/></column>
+            <column name="tagname" type="VARCHAR(150)"/>
+            <column name="deleted" type="smallint"/>
+            <column name="created_on" type="datetime"/>
+            <column name="created_by" type="INT"/>
+            <column name="updated_on" type="datetime"/>
+            <column name="updated_by" type="INT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="36" author="Vaibhav">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="terminaltag"/></not>
+        </preConditions>
+        <createTable tableName="terminaltag">
+            <column name="id" type="INT" autoIncrement="true"><constraints primaryKey="true"/></column>
+            <column name="terminalid" type="INT"/>
+            <column name="tagid" type="INT"/>
+            <column name="tagvalue" type="VARCHAR(150)"/>
+            <column name="deleted" type="smallint"/>
+            <column name="tagname" type="VARCHAR(150)"/>
+            <column name="created_on" type="datetime"/>
+            <column name="created_by" type="INT"/>
+            <column name="updated_on" type="datetime"/>
+            <column name="updated_by" type="INT"/>
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <include file="db/changelog/changes/Bnt_Cloud_DDL_1.0.0.0.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/changes/Bnt_Cloud_DML_1.0.0.0.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/changes/Bnt_Cloud_DDL_1.0.0.1.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/changes/Bnt_Cloud_DML_1.0.0.1.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/changes/Bnt_Cloud_DML_1.0.0.2.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/changes/Bnt_Cloud_DDL_1.0.0.2.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/changes/Bnt_Cloud_DDL_1.0.0.3.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/changes/Bnt_Cloud_DML_1.0.0.3.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/changes/Bnt_Cloud_DDL_1.0.0.4.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/changes/Bnt_Cloud_DDL_1.0.0.5.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/changes/Bnt_Cloud_DDL_1.0.0.6.xml" relativeToChangelogFile="false"/>
+</databaseChangeLog>

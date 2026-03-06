@@ -1,0 +1,92 @@
+<div class="main-container">
+  <div class="header">
+    <div class="name-box">
+      <i class="fa fa-bars" aria-hidden="true"></i>
+      <h4>Merchant Stores</h4>
+    </div>
+
+    <div class="search-box">
+      <input type="text" class="form-control" placeholder="Type to Filter by Merchant Store" [(ngModel)]="filterValue"
+        (keyup)="onEnterKey($event)">
+      <button id="reset-button" (click)="onReset()">Reset</button>
+    </div>
+
+  </div>
+
+  <div class="section">
+    <div class="dropdown-filters">
+      <div class="dropdown">
+        <button class="btn btn-secondary dropdown-toggle bg-white text-dark" type="button" id="dropdownMenuButton"
+          data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+          {{ selectedStatusLabel }}
+        </button>
+
+        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+          <a class="dropdown-item" href="#" (click)="filterByStatus($event, 'all')">All Status</a>
+          <a class="dropdown-item" href="#" (click)="filterByStatus($event, 'ENABLED')">Enabled</a>
+          <a class="dropdown-item" href="#" (click)="filterByStatus($event, 'DISABLED')">Disabled</a>
+        </div>
+
+      </div>
+    </div>
+    <div class="create-button">
+      <button class="btn btn-primary" (click)="navigateToCreateMerchantStore()">
+        <i class="fa fa-plus-circle" aria-hidden="true"></i>
+        Create Merchant Store
+      </button>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="table-container">
+      <table class="table table-striped">
+        <caption class="sr-only">List of merchant stores with their details including name, region, store code, location
+          ID, status, and actions</caption>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Status</th>
+            <th>POS Safety</th>
+            <th>Active Since</th>
+            <th>Active To</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let store of filteredMerchantStores; let i = index">
+            <td>
+              {{ store.name }}
+              <div id="location-name">
+                Merchant Group:
+                <a [routerLink]="['/layout/merchant-chain/edit', store.merchant?.id]" >
+                  {{ store.merchant?.name }}
+                </a>
+              </div>
+            </td>
+            <td>
+              <div class="custom-control custom-switch">
+                <input type="checkbox" class="custom-control-input" [id]="'status' + i"
+                  [checked]="getDisplayStatus(store) === 'ENABLED'" (change)="updateStatus($event, store, 'status')">
+                <label class="custom-control-label" [for]="'status' + i"></label>
+              </div>
+            </td>
+            <td>
+              <div class="custom-control custom-switch">
+                <input type="checkbox" class="custom-control-input" [id]="'posSafety' + i"
+                  [checked]="getPosStatus(store) === 'ENABLED'" (change)="updateStatus($event, store, 'posSafety')">
+                <label class="custom-control-label" [for]="'posSafety' + i"></label>
+              </div>
+            </td>
+            <td>{{ store.activateOn | date: 'yyyy-MM-dd HH:mm:ss' }}</td>
+            <td>{{ store.expiryOn | date: 'yyyy-MM-dd HH:mm:ss' }}</td>
+            <td id="actions">
+              <a id="edit" (click)="onEdit(store?.id!)">Edit</a>
+              <a id="delete" (click)="onDelete(store?.id!, store?.name || 'Unknown')">Delete</a>
+              <a id="view-details" (click)="onView(store?.id!)">View Details</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

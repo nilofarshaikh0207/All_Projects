@@ -1,0 +1,133 @@
+.gem-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  border: none;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.gem-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+.gem-avatar {
+  width: 80px;
+  height: 80px;
+  margin: -40px auto 15px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background-color: #f8f9fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.gem-avatar .fa-trophy {
+  font-size: 2.5rem;
+  color: #ffc107;
+}
+
+.role-badge {
+  margin-right: 5px;
+  margin-bottom: 5px;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.table th {
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.5px;
+  color: #6c757d;
+  border-top: none;
+  background-color: #f8f9fa;
+}
+
+.table > :not(:last-child) > :last-child > * {
+  border-bottom-color: #dee2e6;
+}
+
+.badge {
+  font-weight: 500;
+  padding: 0.4em 0.8em;
+}
+
+.btn-select-gem {
+  min-width: 130px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .table-responsive {
+    border: 1px solid #dee2e6;
+    border-radius: 0.25rem;
+  }
+  
+  .btn-select-gem {
+    width: 100%;
+    margin-top: 5px;
+  }
+}
+
+/* Animation for the gem selection */
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+.gem-selected {
+  animation: pulse 1s infinite;
+  position: relative;
+  z-index: 1;
+}
+
+.gem-selected::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  right: -5px;
+  bottom: -5px;
+  border: 2px solid #ffc107;
+  border-radius: 8px;
+  z-index: -1;
+  opacity: 0.5;
+  animation: pulse 1.5s infinite;
+}
+
+/* Custom scrollbar for the table */
+.table-responsive::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+
+.table-responsive::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 10px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+/* Loading spinner */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.spinner-border {
+  width: 3rem;
+  height: 3rem;
+  color: #0d6efd;
+  animation: spin 0.75s linear infinite;
+}

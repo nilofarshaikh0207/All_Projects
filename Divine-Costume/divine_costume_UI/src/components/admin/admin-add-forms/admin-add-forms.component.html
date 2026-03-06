@@ -1,0 +1,288 @@
+<div class="add-forms-container" *ngIf="activeForm">
+  <!-- Add New Category Form -->
+  <div *ngIf="activeForm === 'category'" class="form-section">
+    <div class="form-header mb-3">
+      <h4 class="mb-0"><i class="bi bi-tag"></i>
+        {{ mode === 'VIEW' ? 'View' : (mode === 'EDIT' ? 'Edit' : 'Add') }} Category
+      </h4>
+      <button *ngIf="mode === 'ADD'" type="button" class="btn btn-outline-primary btn-sm btn-view-manage"
+        routerLink="/admin/manage-categories">
+        <i class="bi bi-list-ul"></i> View Categories
+      </button>
+    </div>
+    <form (ngSubmit)="submitCategory()" #categoryForm="ngForm">
+      <fieldset [disabled]="mode === 'VIEW'">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label for="categoryName" class="form-label">Category Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" [class.is-invalid]="isDuplicateCategory" id="categoryName"
+              name="categoryName" [(ngModel)]="category.categoryName" (input)="checkForDuplicateCategory()" required
+              placeholder="Enter category name" list="categoryNamesList">
+            <datalist id="categoryNamesList">
+              <option *ngFor="let cat of categories" [value]="cat.categoryName"></option>
+            </datalist>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="shortCode" class="form-label">Short Code <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" [class.is-invalid]="isDuplicateCategory" id="shortCode"
+              name="shortCode" [(ngModel)]="category.shortCode" (input)="checkForDuplicateCategory()" required
+              placeholder="Enter short code">
+          </div>
+          <div class="col-12" *ngIf="isDuplicateCategory">
+            <div class="text-danger small">
+              <i class="bi bi-exclamation-triangle"></i> Category Name or Short Code already exists!
+            </div>
+          </div>
+        </div>
+      </fieldset>
+      <div class="form-actions justify-content-end">
+        <button *ngIf="mode !== 'VIEW'" type="submit" class="btn-main-submit"
+          [disabled]="!categoryForm.valid || isDuplicateCategory">
+          <i class="bi bi-check-circle"></i> {{ mode === 'EDIT' ? 'Update' : 'Save' }} Category
+        </button>
+        <button type="button" class="btn-main-cancel" (click)="cancelled.emit()">
+          <i class="bi bi-x-circle"></i> {{ mode === 'VIEW' ? 'Close' : 'Cancel' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Add New Variant Form -->
+  <div *ngIf="activeForm === 'variant'" class="form-section">
+    <div class="form-header mb-3">
+      <h4 class="mb-0"><i class="bi bi-palette"></i>
+        {{ mode === 'VIEW' ? 'View' : (mode === 'EDIT' ? 'Edit' : 'Add') }} Variant
+      </h4>
+      <button *ngIf="mode === 'ADD'" type="button" class="btn btn-outline-primary btn-sm btn-view-manage"
+        routerLink="/admin/manage-variants">
+        <i class="bi bi-list-ul"></i> View Variants
+      </button>
+    </div>
+    <form #variantForm="ngForm">
+      <fieldset [disabled]="mode === 'VIEW'">
+        <div class="row">
+          <!-- Row 1: Category, Style, Number of Pieces -->
+          <!-- Row 1 (Mobile): Category -->
+          <div class="col-12 col-md-4 mb-3">
+            <label for="categoryId" class="form-label">Category <span class="text-danger">*</span></label>
+            <select class="form-select" id="categoryId" name="categoryId"
+              [(ngModel)]="variant.costumeVariant.categoryId" (change)="onCategoryChange()" required>
+              <option value="" disabled selected>Select Category</option>
+              <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.categoryName }}</option>
+            </select>
+          </div>
+          <!-- Row 2 (Mobile): Style & Pieces -->
+          <div class="col-6 col-md-4 mb-3">
+            <label for="style" class="form-label">Style <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="style" name="style" [(ngModel)]="variant.costumeVariant.style"
+              (input)="generateVariantDescription()" required placeholder="Enter style">
+          </div>
+          <div class="col-6 col-md-4 mb-3">
+            <label for="noOfPieces" class="form-label">Pieces (Max 10) <span class="text-danger">*</span></label>
+            <input type="number" class="form-control" id="noOfPieces" name="noOfPieces"
+              [(ngModel)]="variant.costumeVariant.noOfPieces" (input)="onNumberOfPiecesChange($event)" required min="1"
+              max="10" placeholder="1-10">
+          </div>
+        </div>
+
+        <div class="row">
+          <!-- Row 2: Colors -->
+          <!-- Row 3 (Mobile): Colors -->
+          <div class="col-4 col-md-4 mb-3">
+            <label for="primaryColor" class="form-label">Primary Color<span class="text-danger">*</span></label>
+            <input type="text" class="form-control" [class.is-invalid]="isPrimaryDuplicate" id="primaryColor"
+              name="primaryColor" [(ngModel)]="variant.costumeVariant.primaryColor"
+              (input)="generateVariantDescription()" required placeholder="Primary">
+            <div class="text-danger small d-md-none mt-1" *ngIf="isPrimaryDuplicate" style="font-size: 0.6rem;">
+              <i class="bi bi-exclamation-triangle"></i> Duplicate
+            </div>
+          </div>
+          <div class="col-4 col-md-4 mb-3">
+            <label for="secondaryColor" class="form-label">Secondary Color</label>
+            <input type="text" class="form-control" [class.is-invalid]="isSecondaryDuplicate" id="secondaryColor"
+              name="secondaryColor" [(ngModel)]="variant.costumeVariant.secondaryColor"
+              (input)="generateVariantDescription()" [placeholder]="mode === 'VIEW' ? '—' : 'Secondary'">
+            <div class="text-danger small d-md-none mt-1" *ngIf="isSecondaryDuplicate" style="font-size: 0.6rem;">
+              <i class="bi bi-exclamation-triangle"></i> Duplicate
+            </div>
+          </div>
+          <div class="col-4 col-md-4 mb-3">
+            <label for="tertiaryColor" class="form-label">Tertiary Color</label>
+            <input type="text" class="form-control" [class.is-invalid]="isTertiaryDuplicate" id="tertiaryColor"
+              name="tertiaryColor" [(ngModel)]="variant.costumeVariant.tertiaryColor"
+              (input)="generateVariantDescription()" [placeholder]="mode === 'VIEW' ? '—' : 'Tertiary'">
+            <div class="text-danger small d-md-none mt-1" *ngIf="isTertiaryDuplicate" style="font-size: 0.6rem;">
+              <i class="bi bi-exclamation-triangle"></i> Duplicate
+            </div>
+          </div>
+          <!-- Desktop unique color message -->
+          <div class="col-12 d-none d-md-block" *ngIf="isColorDuplicate">
+            <div class="text-danger small mt-2">
+              <i class="bi bi-exclamation-triangle"></i> Colors must be unique. Cannot use duplicate color.
+            </div>
+          </div>
+        </div>
+
+        <div class="row align-items-start">
+          <!-- Variant Description (Approx 50%) -->
+          <div class="col-md-6 mb-3">
+            <label for="variantDescription" class="form-label">Variant Description</label>
+            <textarea class="form-control fw-bold fs-6" [class.is-invalid]="isDuplicateVariant"
+              [class.border-danger]="isDuplicateVariant" id="variantDescription" name="variantDescription"
+              [(ngModel)]="variant.costumeVariant.variantDescription" readonly placeholder="Auto-generated"
+              style="background-color: #f8f9fa; resize: none;" rows="4"></textarea>
+            <div *ngIf="isDuplicateVariant" class="text-danger small mt-1">
+              <i class="bi bi-exclamation-circle"></i> Present
+            </div>
+          </div>
+
+          <!-- Images (Approx 50%) -->
+          <div class="col-md-6">
+            <div class="row">
+              <!-- Image 1 -->
+              <div class="col-4 mb-3">
+                <label class="form-label">Image 1 <span class="text-danger" *ngIf="mode !== 'VIEW'">*</span></label>
+                <div class="image-upload-card" [class.read-only]="mode === 'VIEW'">
+                  <input type="file" id="img1-upload" class="d-none" (change)="onFileSelected($event, 'image1')"
+                    accept="image/*" [required]="!variant.costumeVariantImage.image1">
+                  <label [attr.for]="mode === 'VIEW' ? null : 'img1-upload'" class="upload-label">
+                    <div *ngIf="variant.costumeVariantImage.image1" class="image-preview">
+                      <img [src]="variant.costumeVariantImage.image1" alt="Preview">
+                      <div *ngIf="mode !== 'VIEW'" class="remove-btn" (click)="removeImage('image1', undefined, $event)"
+                        title="Remove Image">
+                        <i class="bi bi-x"></i>
+                      </div>
+                      <div *ngIf="mode !== 'VIEW'" class="overlay">
+                        <i class="bi bi-pencil" title="Change Image"></i>
+                      </div>
+                    </div>
+                    <div *ngIf="!variant.costumeVariantImage.image1" class="upload-placeholder">
+                      <i class="bi" [class.bi-cloud-upload]="mode !== 'VIEW'"
+                        [class.bi-image-fill]="mode === 'VIEW'"></i>
+                      <span>{{ mode === 'VIEW' ? 'No Image' : 'Upload' }}</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Image 2 -->
+              <div class="col-4 mb-3">
+                <label class="form-label">Image 2</label>
+                <div class="image-upload-card" [class.read-only]="mode === 'VIEW'">
+                  <input type="file" id="img2-upload" class="d-none" (change)="onFileSelected($event, 'image2')"
+                    accept="image/*">
+                  <label [attr.for]="mode === 'VIEW' ? null : 'img2-upload'" class="upload-label">
+                    <div *ngIf="variant.costumeVariantImage.image2" class="image-preview">
+                      <img [src]="variant.costumeVariantImage.image2" alt="Preview">
+                      <div *ngIf="mode !== 'VIEW'" class="remove-btn" (click)="removeImage('image2', undefined, $event)"
+                        title="Remove Image">
+                        <i class="bi bi-x"></i>
+                      </div>
+                      <div *ngIf="mode !== 'VIEW'" class="overlay">
+                        <i class="bi bi-pencil" title="Change Image"></i>
+                      </div>
+                    </div>
+                    <div *ngIf="!variant.costumeVariantImage.image2" class="upload-placeholder">
+                      <i class="bi" [class.bi-cloud-upload]="mode !== 'VIEW'"
+                        [class.bi-image-fill]="mode === 'VIEW'"></i>
+                      <span>{{ mode === 'VIEW' ? 'No Image' : 'Upload' }}</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Image 3 -->
+              <div class="col-4 mb-3">
+                <label class="form-label">Image 3</label>
+                <div class="image-upload-card" [class.read-only]="mode === 'VIEW'">
+                  <input type="file" id="img3-upload" class="d-none" (change)="onFileSelected($event, 'image3')"
+                    accept="image/*">
+                  <label [attr.for]="mode === 'VIEW' ? null : 'img3-upload'" class="upload-label">
+                    <div *ngIf="variant.costumeVariantImage.image3" class="image-preview">
+                      <img [src]="variant.costumeVariantImage.image3" alt="Preview">
+                      <div *ngIf="mode !== 'VIEW'" class="remove-btn" (click)="removeImage('image3', undefined, $event)"
+                        title="Remove Image">
+                        <i class="bi bi-x"></i>
+                      </div>
+                      <div *ngIf="mode !== 'VIEW'" class="overlay">
+                        <i class="bi bi-pencil" title="Change Image"></i>
+                      </div>
+                    </div>
+                    <div *ngIf="!variant.costumeVariantImage.image3" class="upload-placeholder">
+                      <i class="bi" [class.bi-cloud-upload]="mode !== 'VIEW'"
+                        [class.bi-image-fill]="mode === 'VIEW'"></i>
+                      <span>{{ mode === 'VIEW' ? 'No Image' : 'Upload' }}</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+        </div>
+
+        <!-- Costume Variant Parts Section -->
+        <div class="parts-section">
+          <div class="parts-header">
+            <h5><i class="bi bi-puzzle"></i> Costume Parts</h5>
+          </div>
+
+          <div class="row g-2 row-cols-3 row-cols-md-3 row-cols-lg-5">
+            <div *ngFor="let part of variant.costumeVariantPartsList; let i = index" class="col">
+              <div class="part-card">
+                <div class="card-body p-2">
+                  <div class="form-group mb-2">
+                    <label [for]="'partName' + i" class="form-label small mb-1">Part Name <span
+                        class="text-danger">*</span></label>
+                    <input type="text" class="form-control form-control-sm" [id]="'partName' + i"
+                      [name]="'partName' + i" [(ngModel)]="part.partName" required placeholder="Enter name"
+                      list="partNameList">
+                  </div>
+                  <div class="image-upload-card" style="width: 100%; height: auto; aspect-ratio: 1;"
+                    [class.read-only]="mode === 'VIEW'">
+                    <input type="file" [id]="'part-img-' + i" class="d-none"
+                      (change)="onFileSelected($event, 'partImage', i)" accept="image/*">
+                    <label [attr.for]="mode === 'VIEW' ? null : 'part-img-' + i" class="upload-label">
+                      <div *ngIf="part.partImage" class="image-preview">
+                        <img [src]="part.partImage" alt="Part Preview">
+                        <div *ngIf="mode !== 'VIEW'" class="remove-btn" (click)="removeImage('partImage', i, $event)"
+                          title="Remove Image">
+                          <i class="bi bi-x"></i>
+                        </div>
+                        <div *ngIf="mode !== 'VIEW'" class="overlay">
+                          <i class="bi bi-pencil" title="Change Image"></i>
+                        </div>
+                      </div>
+                      <div *ngIf="!part.partImage" class="upload-placeholder">
+                        <i class="bi" [class.bi-image]="mode !== 'VIEW'" [class.bi-image-fill]="mode === 'VIEW'"></i>
+                        <span>{{ mode === 'VIEW' ? 'No Image' : 'Select Image' }}</span>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <datalist id="partNameList">
+            <option *ngFor="let name of partNameSuggestions" [value]="name"></option>
+          </datalist>
+        </div>
+
+      </fieldset>
+      <div class="form-actions justify-content-end">
+        <button *ngIf="mode !== 'VIEW'" type="button" class="btn-main-submit"
+          [disabled]="!variantForm.valid || isSubmitting || isDuplicateVariant || isColorDuplicate"
+          (click)="submitVariant()">
+          <i class="bi bi-check-circle"></i> {{ mode === 'EDIT' ? 'Update' : 'Save' }} Variant
+        </button>
+        <button type="button" class="btn-main-cancel" (click)="cancelled.emit()">
+          <i class="bi bi-x-circle"></i> {{ mode === 'VIEW' ? 'Close' : 'Cancel' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+
+</div>

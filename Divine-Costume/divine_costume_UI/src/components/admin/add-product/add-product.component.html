@@ -1,0 +1,276 @@
+<div class="add-costume-container">
+    <form (ngSubmit)="onSubmit()">
+        <!-- Top Section: Selection & Gallery -->
+        <div class="section-card">
+            <div class="section-title">
+                <div class="section-title-left">
+                    <i class="bi bi-ui-checks-grid"></i>
+                    <span>Variant Selection</span>
+                </div>
+                <button *ngIf="mode === 'ADD'" type="button" class="btn btn-outline-primary btn-sm btn-view-manage"
+                    routerLink="/admin/manage-costumes">
+                    <i class="bi bi-list-ul"></i> View Costumes
+                </button>
+            </div>
+
+            <div class="dropdown-grid">
+                <div class="field-group">
+                    <label>Category <span class="text-danger" *ngIf="mode !== 'VIEW'">*</span></label>
+                    <select class="form-select-custom" [(ngModel)]="selectedCategoryId" name="categoryId"
+                        (change)="onCategoryChange()" [disabled]="mode !== 'ADD'">
+                        <option [ngValue]="null">Select Category</option>
+                        <option *ngFor="let cat of allCategories" [ngValue]="cat.id">{{ cat.categoryName }}</option>
+                    </select>
+                </div>
+
+                <div class="field-group">
+                    <label>Variant Description <span class="text-danger" *ngIf="mode !== 'VIEW'">*</span></label>
+                    <select class="form-select-custom" [(ngModel)]="selectedVariantId" name="variantId"
+                        (change)="onVariantChange()" [disabled]="!selectedCategoryId || mode !== 'ADD'">
+                        <option [ngValue]="null">Select Variant</option>
+                        <option *ngFor="let variant of filteredVariants" [ngValue]="variant.costumeVariant.id">
+                            {{ variant.costumeVariant.variantDescription }}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="field-group">
+                    <label>Total Parts</label>
+                    <input type="text" class="form-input-custom form-input-read"
+                        [value]="selectedVariant?.costumeVariant?.noOfPieces || '—'" readonly>
+                </div>
+            </div>
+
+            <!-- Gallery -->
+            <div class="gallery-container" *ngIf="selectedVariant">
+                <div class="image-slot" *ngFor="let i of [1, 2, 3]">
+                    <img *ngIf="selectedVariant.costumeVariantImage['image' + i]"
+                        [src]="selectedVariant.costumeVariantImage['image' + i]" alt="Variant Image">
+                    <div class="no-image" *ngIf="!selectedVariant.costumeVariantImage['image' + i]">
+                        <i class="bi bi-image"></i>
+                        <span>No Image</span>
+                    </div>
+                    <span class="image-label">Image {{ i }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Costume Details Section -->
+        <div *ngIf="selectedVariant">
+            <div class="section-title" style="margin-left: 0.5rem;">
+                <i class="bi bi-box-seam"></i>
+                <span>Costume Details</span>
+            </div>
+
+            <div class="section-card" *ngFor="let entry of costumeEntries; let idx = index">
+                <div class="costume-row-card">
+                    <!-- Collapsible Header -->
+                    <div class="row-header" (click)="entry.isCollapsed = !entry.isCollapsed">
+                        <div class="header-summary">
+                            <span class="badge-size" [class.empty]="!entry.size">{{ entry.size || 'No Size' }}</span>
+                            <span class="summary-text">Qty: {{ entry.quantity }}</span>
+                            <span class="summary-text text-muted" *ngIf="!entry.size && !entry.isExisting">(New
+                                Entry)</span>
+                            <span class="badge bg-secondary ms-2" *ngIf="entry.isExisting">Existing</span>
+                        </div>
+                        <div class="header-actions">
+                            <i class="bi" [class.bi-chevron-down]="!entry.isCollapsed"
+                                [class.bi-chevron-right]="entry.isCollapsed"></i>
+                        </div>
+                    </div>
+
+                    <div class="costume-fields-main" *ngIf="!entry.isCollapsed">
+                        <div class="fields-grid-combined">
+                            <div class="field-group">
+                                <label>Size <span class="text-danger"
+                                        *ngIf="mode !== 'VIEW' && !entry.isExisting">*</span></label>
+                                <input type="text" class="form-input-custom" [(ngModel)]="entry.size"
+                                    [name]="'size' + idx" placeholder="e.g. XL, 42"
+                                    [readonly]="mode === 'VIEW' || mode === 'EDIT' || !!entry.isExisting">
+                            </div>
+                            <div class="field-group">
+                                <label>Quantity</label>
+                                <input type="number" class="form-input-custom" [(ngModel)]="entry.quantity"
+                                    [name]="'qty' + idx" min="1"
+                                    [readonly]="mode === 'VIEW' || mode === 'EDIT' || !!entry.isExisting">
+                            </div>
+                            <div class="field-group">
+                                <label>Cost Price</label>
+                                <div class="price-input-wrapper">
+                                    <span class="input-group-text-custom">₹</span>
+                                    <input type="number" class="form-input-custom form-input-with-group"
+                                        [(ngModel)]="entry.costPrice" [name]="'cost' + idx" placeholder="0.00"
+                                        [readonly]="mode === 'VIEW' || !!entry.isExisting"
+                                        (focus)="!entry.isExisting && clearIfZero(entry, 'costPrice')"
+                                        (blur)="resetIfEmpty(entry, 'costPrice')">
+                                </div>
+                            </div>
+                            <div class="field-group">
+                                <label>Rental Charges</label>
+                                <div class="price-input-wrapper">
+                                    <span class="input-group-text-custom">₹</span>
+                                    <input type="number" class="form-input-custom form-input-with-group"
+                                        [(ngModel)]="entry.rentalPrice" [name]="'rental' + idx" placeholder="0.00"
+                                        [readonly]="mode === 'VIEW' || !!entry.isExisting"
+                                        (focus)="!entry.isExisting && clearIfZero(entry, 'rentalPrice')"
+                                        (blur)="resetIfEmpty(entry, 'rentalPrice')">
+                                </div>
+                            </div>
+                            <div class="field-group">
+                                <label>Deposit Amount</label>
+                                <div class="price-input-wrapper">
+                                    <span class="input-group-text-custom">₹</span>
+                                    <input type="number" class="form-input-custom form-input-with-group"
+                                        [(ngModel)]="entry.deposit" [name]="'deposit' + idx" placeholder="0.00"
+                                        [readonly]="mode === 'VIEW' || !!entry.isExisting"
+                                        (focus)="!entry.isExisting && clearIfZero(entry, 'deposit')"
+                                        (blur)="resetIfEmpty(entry, 'deposit')">
+                                </div>
+                            </div>
+                            <div class="field-group">
+                                <label>Parts Management</label>
+                                <button type="button" class="btn-parts" (click)="openPartsModal(idx)">
+                                    <i class="bi bi-puzzle"></i>
+                                    Parts
+                                </button>
+                            </div>
+                            <div class="field-group">
+                                <label>Status</label>
+                                <select class="form-select-custom" [(ngModel)]="entry.status" [name]="'status' + idx"
+                                    [disabled]="mode === 'VIEW' || !!entry.isExisting">
+                                    <option value="AVAILABLE">AVAILABLE</option>
+                                    <option value="RENTED">RENTED</option>
+                                    <option value="DAMAGED">DAMAGED</option>
+                                    <option value="UNDER_REPAIR">UNDER_REPAIR</option>
+                                    <option value="LOST">LOST</option>
+                                    <option value="SOLD">SOLD</option>
+                                    <option value="RETIRED">RETIRED</option>
+                                </select>
+                            </div>
+                            <div class="field-group" *ngIf="mode === 'VIEW' && initialData?.costumeDto?.serialNumber">
+                                <label>Serial Number</label>
+                                <input type="text" class="form-input-custom form-input-read"
+                                    [value]="initialData?.costumeDto?.serialNumber" readonly>
+                            </div>
+                            <div class="field-group" *ngIf="mode !== 'VIEW' || !initialData?.costumeDto?.serialNumber">
+                                <!-- Placeholder for Row 2 alignments -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row Actions -->
+                    <div class="row-actions" *ngIf="mode === 'ADD' && !entry.isExisting">
+                        <button type="button" class="btn-delete-row" (click)="removeEntry(idx)" title="Remove Entry">
+                            <i class="bi bi-trash3"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add More Button -->
+            <div class="d-flex justify-content-start mt-2" *ngIf="mode === 'ADD'">
+                <button type="button" class="btn-add-more" (click)="addEntry()">
+                    <i class="bi bi-plus-lg"></i>
+                    Add More
+                </button>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="!selectedVariant" class="section-card text-center py-4">
+            <i class="bi bi-arrow-up-circle display-5 text-muted"></i>
+            <h5 class="mt-3 text-muted">Please select Category and Variant to begin</h5>
+            <p class="text-muted small">Structured form fields will appear once a variant is chosen.</p>
+        </div>
+
+        <!-- Form Footer Actions -->
+        <footer class="form-footer-actions">
+            <button type="submit" class="btn-main-submit" *ngIf="mode !== 'VIEW'">
+                {{ mode === 'EDIT' ? 'Update' : 'Save' }} Costumes
+            </button>
+            <button type="button" class="btn-main-cancel" (click)="onCancel()">
+                <i class="bi bi-x-circle"></i> {{ mode === 'VIEW' ? 'Close' : 'Cancel' }}
+            </button>
+        </footer>
+    </form>
+
+    <!-- Parts Modal -->
+    <div class="modal-overlay" *ngIf="showPartsModal" (click)="closePartsModal()">
+        <div class="modal-content-parts" (click)="$event.stopPropagation()">
+            <div class="modal-header-parts">
+                <div>
+                    <h3>{{ mode === 'VIEW' ? 'View' : 'Configure' }} Costume Parts</h3>
+                    <small class="text-muted" *ngIf="editingEntryIndex !== null">
+                        {{ mode === 'VIEW' ? 'Details' : 'Customizing' }} for Size {{
+                        costumeEntries[editingEntryIndex].size }}
+                    </small>
+                </div>
+                <i class="bi bi-x-lg cursor-pointer" (click)="closePartsModal()"></i>
+            </div>
+
+            <div class="modal-body-parts" *ngIf="editingEntryIndex !== null">
+                <div class="parts-list">
+                    <div class="part-item-row"
+                        *ngFor="let part of costumeEntries[editingEntryIndex!].parts; let pIdx = index">
+                        <div class="part-thumb">
+                            <img [src]="part.imageUrl" alt="Part Image" *ngIf="part.imageUrl">
+                            <div class="no-image" *ngIf="!part.imageUrl"><i class="bi bi-image"></i></div>
+                        </div>
+
+                        <div class="part-info">
+                            <div class="part-name-label">{{ part.partName }}</div>
+                        </div>
+
+                        <div class="field-group">
+                            <label>Cost Price</label>
+                            <div class="price-input-wrapper">
+                                <span class="input-group-text-custom">₹</span>
+                                <input type="number" class="form-input-custom form-input-with-group"
+                                    [(ngModel)]="part.costPrice" [name]="'partCost' + pIdx" placeholder="0"
+                                    [readonly]="mode === 'VIEW' || !!costumeEntries[editingEntryIndex!].isExisting"
+                                    (focus)="!costumeEntries[editingEntryIndex!].isExisting && clearIfZero(part, 'costPrice')"
+                                    (blur)="resetIfEmpty(part, 'costPrice')">
+                            </div>
+                        </div>
+
+                        <div class="field-group">
+                            <label>Rental</label>
+                            <div class="price-input-wrapper">
+                                <span class="input-group-text-custom">₹</span>
+                                <input type="number" class="form-input-custom form-input-with-group"
+                                    [(ngModel)]="part.rentalPrice" [name]="'partRental' + pIdx" placeholder="0"
+                                    [readonly]="mode === 'VIEW' || !!costumeEntries[editingEntryIndex!].isExisting"
+                                    (focus)="!costumeEntries[editingEntryIndex!].isExisting && clearIfZero(part, 'rentalPrice')"
+                                    (blur)="resetIfEmpty(part, 'rentalPrice')">
+                            </div>
+                        </div>
+
+                        <div class="field-group">
+                            <label>Deposit</label>
+                            <div class="price-input-wrapper">
+                                <span class="input-group-text-custom">₹</span>
+                                <input type="number" class="form-input-custom form-input-with-group"
+                                    [(ngModel)]="part.deposit" [name]="'partDeposit' + pIdx" placeholder="0"
+                                    [readonly]="mode === 'VIEW' || !!costumeEntries[editingEntryIndex!].isExisting"
+                                    (focus)="!costumeEntries[editingEntryIndex!].isExisting && clearIfZero(part, 'deposit')"
+                                    (blur)="resetIfEmpty(part, 'deposit')">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="costumeEntries[editingEntryIndex].parts.length === 0"
+                        class="text-center py-4 text-muted">
+                        No parts defined for this variant.
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer-parts">
+                <button type="button" class="btn-modal-close" (click)="closePartsModal()">
+                    {{ (mode === 'VIEW' || !!costumeEntries[editingEntryIndex!].isExisting) ? 'Close' : 'Save Changes'
+                    }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

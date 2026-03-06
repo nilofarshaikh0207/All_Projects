@@ -1,0 +1,47 @@
+services:
+  
+  bnt-tango-simulator-app:
+    build:
+      context: ../../Tango
+      dockerfile: docker/Dockerfile
+    image: ${DOCKER_USERNAME}/bnt-tango-simulator-app:${IMAGE_VERSION}
+    container_name: bnt-tango-simulator-app
+    ports:
+      - ${TANGO_PORT}:${TANGO_SERVER_PORT}
+    environment:
+      SERVER_PORT: ${TANGO_SERVER_PORT}
+
+      # Time Zone
+      TZ: Asia/Kolkata
+      JAVA_TOOL_OPTIONS: -Duser.timezone=Asia/Kolkata
+
+      # H2 Database config
+      H2_DB_PATH: ${H2_DB_PATH}
+      H2_DB_USERNAME: ${H2_DB_USERNAME}
+      H2_DB_PASSWORD: ${H2_DB_PASSWORD}
+
+      # Tango TCP SERVER
+      L3_HOST: ${L3_HOST}
+      L3_PORT: ${L3_PORT}
+      TANGO_TCP_PORT: ${TANGO_TCP_PORT}
+      TANGO_TCP_CONNECTION_KEY: ${TANGO_TCP_CONNECTION_KEY}
+    volumes:
+      - tango-h2-data:/opt/h2
+    networks:
+      - bnt-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:${TANGO_SERVER_PORT}/actuator/health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+
+volumes:
+  tango-h2-data:
+    name: tango-h2-data
+    driver: local
+
+networks:
+  bnt-network:
+    driver: bridge
+    external: true

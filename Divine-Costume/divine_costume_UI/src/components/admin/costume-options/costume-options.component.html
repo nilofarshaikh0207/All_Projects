@@ -1,0 +1,12 @@
+<div class="forms-container">
+    <!-- Show Admin Add Forms for Category and Variant -->
+    <div *ngIf="activeForm === 'category' || activeForm === 'variant'">
+        <app-admin-add-forms [activeForm]="activeForm" (saved)="onSaved(activeForm)"
+            (cancelled)="onCancel()"></app-admin-add-forms>
+    </div>
+
+    <!-- Show Full Add Product Component for Costume -->
+    <div *ngIf="activeForm === 'costume'">
+        <app-add-product (saved)="onSaved('costume')" (cancelled)="onCancel()"></app-add-product>
+    </div>
+</div>
